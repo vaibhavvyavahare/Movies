@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Movies — film notes &amp; recommendations</title>
-  <meta name="description" content="A personal film notebook: honest reviews and quick recommendations across Bollywood, South Indian, Marathi and world cinema." />
+  <meta name="description" content="A personal film notebook: honest reviews and recommendations across Bollywood, South Indian, Marathi and world cinema, sorted by the mood you are in." />
   <link rel="stylesheet" href="css/style.css" />
   <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -16,9 +17,10 @@
     <div class="shell header-inner">
       <a class="brand" href="#top">Movies<span aria-hidden="true">.</span></a>
       <nav class="site-nav" aria-label="Main">
-        <a href="#suggest">Suggest a film</a>
-        <a href="#reviews">Reviews</a>
+        <a href="#browse">Browse</a>
+        <a href="#blogs">Film blogs</a>
         <a href="#about">About</a>
+        <a href="dashboard.html">Dashboard</a>
       </nav>
     </div>
   </header>
@@ -29,38 +31,37 @@
         <p class="eyebrow">A personal film notebook</p>
         <h1>Don't know what to do?<br /><em>If you have time, watch these.</em></h1>
         <p class="lede">
-          Two hours is a lot to gamble on a bad film. Tell me the mood — Bollywood,
-          South Indian, Marathi or something from the rest of the world — and I'll
-          hand you one I actually stand behind.
+          Pick a language, then a mood — romance, blow my mind, feel-good, overthinker.
+          You'll get a shortlist of films I've actually written about, not one random title.
         </p>
         <div class="hero-actions">
-          <button class="btn btn-primary" type="button" data-action="open">
-            <span aria-hidden="true">🎬</span> Suggest a film
+          <button class="btn btn-primary" type="button" data-action="browse">
+            <span aria-hidden="true">🎬</span> Browse a film
           </button>
-          <a class="btn btn-ghost" href="#reviews">Read my reviews</a>
+          <a class="btn btn-ghost" href="#blogs">Read the film blogs</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="suggest">
+    <section class="section" id="browse">
       <div class="shell">
         <div class="section-head">
           <p class="eyebrow">Step one</p>
-          <h2>Pick a lane</h2>
-          <p class="section-lede">Four shelves, one rule: nothing on them is a waste of your evening.</p>
+          <h2>Pick a language</h2>
+          <p class="section-lede">Four shelves. Pick one and the moods open up.</p>
         </div>
-        <div class="lane-grid" id="laneGrid" aria-label="Film categories"></div>
+        <div class="lane-grid" id="languageGrid" aria-label="Languages"></div>
       </div>
     </section>
 
-    <section class="section section-alt" id="reviews">
+    <section class="section section-alt" id="blogs">
       <div class="shell">
         <div class="section-head">
           <p class="eyebrow">The notebook</p>
-          <h2>My reviews</h2>
-          <p class="section-lede">Longer thoughts on the films that stayed with me. Written for me, shared in case they help you.</p>
+          <h2>Film blogs</h2>
+          <p class="section-lede">Every film I've written about — photo, title, a one-line pitch and the full review.</p>
         </div>
-        <div class="review-grid" id="reviewGrid"></div>
+        <div class="film-grid" id="blogGrid"></div>
       </div>
     </section>
 
@@ -71,21 +72,22 @@
           <h2>Why this site exists</h2>
           <p>
             I watch a lot of films and forget most of what I thought about them. This
-            is where I write it down — short recommendations when you just need
-            something tonight, longer reviews when a film deserves the argument.
+            is where I write it down — a shortlist when you just need something
+            tonight, and a longer review when a film deserves the argument.
           </p>
           <p>
-            No scores out of ten, no "must-watch" lists with a hundred entries. One
-            pick at a time, with a reason attached.
+            No scores out of ten, no "must-watch" lists with a hundred entries. A
+            language, a mood, and a handful of films that fit.
           </p>
         </div>
         <div class="about-card">
-          <h3>How the picker works</h3>
+          <h3>How browsing works</h3>
           <ol>
-            <li>Choose a shelf — Bollywood, South, Marathi or World.</li>
-            <li>I pick one film from that shelf at random.</li>
-            <li>Don't like it? Hit “Another one”.</li>
+            <li>Choose a language shelf.</li>
+            <li>Choose the mood you want to leave the film in.</li>
+            <li>Read the shortlist, open any film blog you like.</li>
           </ol>
+          <p class="about-note">Everything here is managed from the <a href="dashboard.html">dashboard</a>.</p>
         </div>
       </div>
     </section>
@@ -94,15 +96,18 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p>Built by hand. Films are opinions; yours are welcome.</p>
-      <a href="#top">Back to top ↑</a>
+      <div class="footer-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
     </div>
   </footer>
 
-  <!-- Recommendation dialog -->
+  <!-- Browse dialog -->
   <dialog class="suggester" id="suggester" aria-labelledby="suggesterTitle">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="suggesterTitle">Pick a lane</h2>
+        <h2 id="suggesterTitle">Browse a film</h2>
         <button class="icon-btn" type="button" data-action="close" aria-label="Close">
           <span aria-hidden="true">✕</span>
         </button>

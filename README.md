@@ -1,90 +1,111 @@
 # Movies
 
-A personal film notebook: quick recommendations across **Bollywood, South Indian,
-Marathi and world cinema**, plus longer written reviews.
+A personal film notebook: browse films by **language → mood**, read the reviews,
+and manage everything from a built-in dashboard.
 
-No frameworks, no build step — just HTML, CSS and JavaScript. Open `index.html`
-and it runs.
+Plain HTML, CSS and JavaScript. No frameworks, no build step.
 
-## What's inside
+## How browsing works
+
+1. **Browse a film** (or tap a language shelf).
+2. Pick a **language**: Hindi (Bollywood), South Indian, Marathi, English.
+3. Pick a **mood**: Romance, Blow my mind, Feel-good, Overthinker, Edge of your
+   seat, Coming of age, Laugh out loud — or "Any mood".
+4. You get a **shortlist** of matching film blogs (photo, title, subheading).
+5. Tap any card to read the full review, photo and all.
+
+The **Film blogs** section on the homepage lists every film you've written about.
+
+## Dashboard
+
+Open `dashboard.html` (linked in the header and footer). Three tabs:
+
+| Tab | What it does |
+| --- | --- |
+| **Films** | Add, edit and delete films: title, subheading, year, rating, language, moods, photo and review |
+| **Filters** | Add or remove **languages** (main filter) and **moods** (sub-filter) |
+| **Data** | Export, import, reset, and see how much browser storage is used |
+
+Details worth knowing:
+
+- A film **must** have a language. Deleting a language that still has films is
+  blocked — move or delete its films first.
+- Deleting a mood **un-tags it from every film** automatically (with a confirm).
+- **Photo upload** accepts any image; it is resized to 1000px wide and stored as
+  a JPEG. You can also paste an image URL instead. No photo? The card gets a
+  coloured gradient with the film's initials.
+- Review text splits into paragraphs on **blank lines**.
+- Each film's detail view has an **Edit in dashboard** link.
+
+## Files
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | The whole site (hero, category shelves, reviews, about, dialog) |
-| `css/style.css` | All styling — dark cinematic theme, responsive |
-| `js/data.js` | **Your content**: the four categories, films and reviews |
-| `js/app.js` | Renders the page and runs the "suggest a film" dialog |
+| `index.html` | Public site: hero, language shelves, film blogs, dialog |
+| `dashboard.html` | The admin dashboard |
+| `css/style.css` | All styling (site + dashboard) |
+| `js/data.js` | **Seed content** — the site's starting data |
+| `js/store.js` | Shared data layer (load/save/normalise, localStorage) |
+| `js/app.js` | Browse flow, catalog, film detail |
+| `js/dashboard.js` | Dashboard logic |
+
+## Important: where your edits live
+
+The dashboard saves to **your browser's localStorage** — there is no server.
+
+- Edits appear instantly **on this device/browser only**.
+- Visitors to the deployed site still see whatever is in `js/data.js`.
+- To publish: Dashboard → **Data** → **Download data.js**, then replace
+  `js/data.js` in the project with the downloaded file and push.
+
+An exported `data.js` usually looks like this:
+
+```js
+window.MOVIES_DB = { languages: [...], moods: [...], films: [...] };
+window.MOVIES_DB_VERSION = "2026-12-10";
+```
+
+If the site's data changes but your browser still shows older content, the
+browser copy is winning — use **Reset to site content** in the Data tab.
 
 ## Run it locally
 
-Simplest — double-click `index.html`.
-
-Or serve it, which is closer to how it behaves online:
-
 ```bash
 python3 -m http.server 8000
-# then open http://localhost:8000
+# open http://localhost:8000
 ```
 
-## Add or edit content
-
-Everything is in `js/data.js`. Nothing else needs to change.
-
-**Add a film** — append an object to `FILMS`:
-
-```js
-{
-  title: "Dangal",
-  year: 2016,
-  category: "bollywood",      // bollywood | south | marathi | world
-  language: "Hindi",
-  rating: 4.5,                // out of 5, optional
-  image: "",                  // poster URL, or "" for a gradient tile
-  blurb: "One or two sentences on why it is worth your evening.",
-},
-```
-
-**Add a review** — append an object to `REVIEWS`:
-
-```js
-{
-  title: "My heading",
-  category: "marathi",
-  date: "December 2026",
-  image: "",                  // banner URL, or "" for a gradient banner
-  review: [
-    "First paragraph.",
-    "Second paragraph.",
-  ],
-},
-```
-
-The category shelves show live film counts, so the page updates itself.
-
-### Posters and images
-
-Leave `image: ""` and the site draws a coloured gradient tile from the title —
-no broken images, no external requests, works offline. To use a real poster,
-set `image` to a URL; if it fails to load, the gradient falls back silently.
-
-Keep image URLs to ones you have the right to use. For personal, non-public
-use, poster art is generally tolerated; for anything public, link to the
-distributor/press-kit version or ask first.
+Opening `index.html` directly also works, but a server is closer to how it
+behaves when deployed (and is needed if you later add fetch-based features).
 
 ## Deploy on GitHub Pages (free)
 
 1. Push this repo to GitHub.
 2. Repo → **Settings → Pages**.
-3. Under **Build and deployment**, source: **Deploy from a branch**.
-4. Branch: **`main`**, folder: **`/ (root)`** → **Save**.
-5. Wait a minute; the site appears at
+3. Source: **Deploy from a branch** → branch **`main`**, folder **`/ (root)`**.
+4. Save, wait a minute, then open
    `https://<your-username>.github.io/Movies/`.
 
-`.nojekyll` is included so GitHub serves the files as-is.
+`.nojekyll` is included so GitHub serves files as-is.
+
+## Honest limitations
+
+- **No accounts or sync.** Different browsers/devices have different local
+  content. Export + commit is the publishing step.
+- **The dashboard is a public URL.** Anyone can open it and change *their own*
+  browser copy; they cannot change yours or the deployed content. Don't treat
+  it as private.
+- **Photos count toward ~5 MB of browser storage.** Prefer URLs if the meter
+  in the Data tab gets high.
+- Uploaded photos end up inside exported `data.js` as data URLs, so a big
+  library makes that file large.
+
+If you later want real logins and cross-device sync, the clean next step is a
+small backend (e.g. Supabase) instead of localStorage.
 
 ## Roadmap ideas
 
-- Real poster images for each film
-- A filter for language or decade on the review list
-- Individual pages per review with shareable links
-- A "watched" / "to watch" toggle stored in the browser
+- Real backend for content and photo storage
+- Search across titles and reviews
+- Per-film shareable pages (e.g. `film.html?id=sairat`)
+- "Watched" / "to watch" list kept in the browser

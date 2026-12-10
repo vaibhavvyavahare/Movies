@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — Movies</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html">Movies<span aria-hidden="true">.</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">View site</a>
+        <a href="index.html#blogs">Film blogs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell dash" id="main">
+    <div class="dash-head">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Dashboard</h1>
+        <p class="section-lede">Add films and reviews, and manage the filters visitors browse by.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="index.html">View site →</a>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="films">Films</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="filters">Filters</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="data">Data</button>
+    </div>
+
+    <!-- ------------------------------ Films ------------------------------ -->
+    <section class="tab-panel" id="panel-films" role="tabpanel">
+      <div class="dash-toolbar">
+        <h2>Films <span class="count-pill" id="filmCount">0</span></h2>
+        <button class="btn btn-primary btn-sm" type="button" id="addFilmBtn">+ Add film</button>
+      </div>
+
+      <form class="film-form" id="filmForm" hidden>
+        <div class="form-head">
+          <h3 id="formTitle">Add a film</h3>
+          <button class="icon-btn" type="button" data-close-form aria-label="Cancel">
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field field-wide">Title
+            <input id="fTitle" type="text" placeholder="e.g. Andhadhun" autocomplete="off" />
+          </label>
+
+          <label class="field field-wide">Subheading
+            <input id="fSub" type="text" placeholder="One line that sells it" autocomplete="off" />
+          </label>
+
+          <label class="field">Year
+            <input id="fYear" type="number" min="1900" max="2100" placeholder="2018" />
+          </label>
+
+          <label class="field">Rating (0–5)
+            <input id="fRating" type="number" min="0" max="5" step="0.5" placeholder="4.5" />
+          </label>
+
+          <label class="field">Language
+            <select id="fLanguage"></select>
+          </label>
+
+          <div class="field field-wide">
+            <span class="field-label">Moods</span>
+            <div class="mood-checks" id="fMoods"></div>
+          </div>
+
+          <div class="field field-wide">
+            <span class="field-label">Photo</span>
+            <div class="photo-row">
+              <div class="photo-preview" id="photoPreview"><span>No photo</span></div>
+              <div class="photo-controls">
+                <input type="file" id="fImageFile" accept="image/*" />
+                <input type="url" id="fImageUrl" placeholder="…or paste an image URL" />
+                <button class="btn btn-ghost btn-sm" type="button" id="clearPhoto">Remove photo</button>
+                <span class="field-hint">Uploads are resized to 1000px wide and stored in this browser.</span>
+              </div>
+            </div>
+          </div>
+
+          <label class="field field-wide">Review
+            <textarea id="fReview" rows="8" placeholder="Write your review. Leave a blank line between paragraphs."></textarea>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save film</button>
+          <button class="btn btn-ghost" type="button" data-close-form>Cancel</button>
+        </div>
+      </form>
+
+      <div class="admin-list" id="filmList"></div>
+    </section>
+
+    <!-- ----------------------------- Filters ----------------------------- -->
+    <section class="tab-panel" id="panel-filters" role="tabpanel" hidden>
+      <div class="filter-columns">
+        <div class="panel">
+          <div class="dash-toolbar">
+            <h2>Languages</h2>
+          </div>
+          <p class="panel-hint">The first step visitors see.</p>
+          <div class="admin-list" id="languageList"></div>
+          <form class="inline-form" id="languageForm">
+            <input id="languageLabel" type="text" placeholder="e.g. Bengali" autocomplete="off" />
+            <input id="languageBlurb" type="text" placeholder="Short description (optional)" autocomplete="off" />
+            <button class="btn btn-primary btn-sm" type="submit">Add language</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="dash-toolbar">
+            <h2>Moods</h2>
+          </div>
+          <p class="panel-hint">The second step — what the visitor wants to feel.</p>
+          <div class="admin-list" id="moodList"></div>
+          <form class="inline-form" id="moodForm">
+            <input id="moodLabel" type="text" placeholder="e.g. Heartbreak" autocomplete="off" />
+            <button class="btn btn-primary btn-sm" type="submit">Add mood</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------- Data ------------------------------ -->
+    <section class="tab-panel" id="panel-data" role="tabpanel" hidden>
+      <div class="panel">
+        <h2>Publish &amp; backup</h2>
+        <p class="panel-hint">
+          Edits are saved in <strong>this browser only</strong>. To publish them for
+          everyone, download <code>data.js</code> and replace the file of the same name
+          in the site folder, then commit and push.
+        </p>
+        <div class="data-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="exportJs">Download data.js</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="exportJson">Download JSON backup</button>
+          <label class="btn btn-ghost btn-sm file-btn">
+            Import JSON
+            <input type="file" id="importFile" accept=".json,application/json" hidden />
+          </label>
+          <button class="btn btn-danger btn-sm" type="button" id="resetData">Reset to site content</button>
+        </div>
+        <div class="storage-row">
+          <span>Browser storage used</span>
+          <strong id="storageUsage">0 KB</strong>
+        </div>
+        <div class="storage-track"><span id="storageBar"></span></div>
+        <p class="panel-hint panel-hint--tight">
+          Browsers usually allow about 5&nbsp;MB. Uploaded photos are the biggest part —
+          prefer image URLs if the meter gets high.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

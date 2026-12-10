@@ -1,47 +1,43 @@
 /* ------------------------------------------------------------------
-   Movies — interaction layer.
-   Renders the four "lanes", the suggestion dialog and the review list.
-   Content comes from js/data.js (CATEGORIES, FILMS, REVIEWS).
+   Movies — browse flow, film-blog cards and the detail view.
+   Content comes from MovieStore (localStorage, seeded by js/data.js).
 ------------------------------------------------------------------ */
 
 (function () {
   "use strict";
 
+  var S = window.MovieStore;
+  var db = S.load();
+
   var dialog = document.getElementById("suggester");
-  var dialogTitle = document.getElementById("suggesterTitle");
-  var dialogBody = document.getElementById("suggesterBody");
-  var laneGrid = document.getElementById("laneGrid");
-  var reviewGrid = document.getElementById("reviewGrid");
+  var titleEl = document.getElementById("suggesterTitle");
+  var body = document.getElementById("suggesterBody");
+  var languageGrid = document.getElementById("languageGrid");
+  var blogGrid = document.getElementById("blogGrid");
 
-  if (!dialog || !laneGrid || !reviewGrid) return;
+  if (!dialog || !languageGrid || !blogGrid) return;
 
-  var lastPick = {};
+  var state = { step: "language", language: null, mood: null, filmId: null, origin: "dialog" };
 
-  /* ----------------------------- helpers ----------------------------- */
+  /* ---------------------------- rendering ---------------------------- */
 
-  function esc(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
+  function initials(title) {
+    return String(title)
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (word) { return word.charAt(0); })
+      .join("")
+      .toUpperCase();
   }
 
-  function hueFor(text) {
-    var h = 0;
-    for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 360;
-    return h;
-  }
-
-  function slug(text) {
-    return String(text)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  }
-
-  function categoryById(id) {
-    return CATEGORIES.find(function (c) {
-      return c.id === id;
-    });
+  function media(film, className) {
+    var hue = S.hueFor(film.title);
+    var img = film.image
+      ? '<img src="' + S.escapeHtml(film.image) + '" alt="" loading="lazy" onerror="this.remove()" />'
+      : "";
+    var mark = film.image ? "" : '<span class="media-initials" aria-hidden="true">' + S.escapeHtml(initials(film.title)) + "</span>";
+    return '<div class="' + className + '" style="--hue:' + hue + '">' + img + mark + "</div>";
   }
 
   function stars(rating) {
@@ -52,128 +48,45 @@
     var marks = "★".repeat(full) + (half ? "½" : "") + "☆".repeat(empty);
     return (
       '<p class="rating" aria-label="My rating: ' + rating + ' out of 5">' +
-      esc(marks) +
+      S.escapeHtml(marks) +
       "<span>" + rating.toFixed(1) + " / 5</span></p>"
     );
   }
 
-  function mediaBlock(movie, variant) {
-    var hue = hueFor(movie.title);
-    var img = movie.image
-      ? '<img src="' + esc(movie.image) + '" alt="" loading="lazy" onerror="this.remove()" />'
-      : "";
+  function filmCard(film, origin) {
+    var lang = S.languageLabel(db, film.language);
+    var moods = S.moodLabels(db, film.moods);
     return (
-      '<div class="' + variant + '" style="--hue:' + hue + '">' +
-      img +
-      '<span class="' + (variant === "poster" ? "poster-title" : "chip") + '">' +
-      esc(movie.title) +
-      "</span></div>"
+      '<button class="film-card" type="button" data-action="film" data-film="' +
+      S.escapeHtml(film.id) + '" data-origin="' + origin + '">' +
+      media(film, "film-card-media") +
+      '<span class="film-card-body">' +
+      '<span class="film-meta">' + S.escapeHtml(lang) + (film.year ? " · " + film.year : "") + "</span>" +
+      '<span class="film-title">' + S.escapeHtml(film.title) + "</span>" +
+      (film.subheading ? '<span class="film-sub">' + S.escapeHtml(film.subheading) + "</span>" : "") +
+      (moods.length ? '<span class="film-moods">' + S.escapeHtml(moods.join(" · ")) + "</span>" : "") +
+      "</span>" +
+      "</button>"
     );
   }
 
-  function countFor(categoryId) {
-    return FILMS.filter(function (f) {
-      return f.category === categoryId;
-    }).length;
+  function emptyState(message, linkLabel, linkHref) {
+    return (
+      '<div class="empty">' +
+      "<p>" + S.escapeHtml(message) + "</p>" +
+      (linkLabel ? '<a class="btn btn-ghost btn-sm" href="' + linkHref + '">' + S.escapeHtml(linkLabel) + "</a>" : "") +
+      "</div>"
+    );
   }
 
-  function pickRandom(categoryId) {
-    var pool = FILMS.filter(function (f) {
-      return f.category === categoryId;
-    });
-    if (!pool.length) return null;
+  /* --------------------------- dialog steps -------------------------- */
 
-    var candidates = pool.filter(function (f) {
-      return f !== lastPick[categoryId];
-    });
-    if (!candidates.length) candidates = pool;
-
-    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    lastPick[categoryId] = chosen;
-    return chosen;
-  }
-
-  /* ------------------------------ lanes ------------------------------ */
-
-  function renderLanes() {
-    laneGrid.innerHTML = CATEGORIES.map(function (cat) {
-      return (
-        '<button class="lane" type="button" data-category="' + esc(cat.id) + '"' +
-        ' style="--hue:' + hueFor(cat.label) + '">' +
-        '<span class="lane-label">' + esc(cat.label) + "</span>" +
-        '<span class="lane-blurb">' + esc(cat.blurb) + "</span>" +
-        '<span class="lane-count">' + countFor(cat.id) + " films</span>" +
-        "</button>"
-      );
-    }).join("");
-  }
-
-  /* ----------------------------- dialog ------------------------------ */
-
-  function showLaneStep() {
-    dialogTitle.textContent = "Don't know what to do?";
-    dialogBody.innerHTML =
-      '<p class="dialog-hint">Four shelves. Pick one and I will choose a film for you.</p>' +
-      '<div class="lane-list">' +
-      CATEGORIES.map(function (cat) {
-        return (
-          '<button class="lane-option" type="button" data-category="' + esc(cat.id) + '">' +
-          "<span><strong>" + esc(cat.label) + "</strong><br>" +
-          '<span>' + countFor(cat.id) + " films</span></span>" +
-          '<span class="arrow" aria-hidden="true">→</span>' +
-          "</button>"
-        );
-      }).join("") +
-      "</div>";
-
-    var first = dialogBody.querySelector("button");
-    if (first) first.focus();
-  }
-
-  function showPick(categoryId) {
-    var cat = categoryById(categoryId);
-    var film = pickRandom(categoryId);
-
-    if (!cat || !film) {
-      showLaneStep();
-      return;
-    }
-
-    var chips = ['<span class="chip">' + esc(cat.label) + "</span>"];
-    if (film.language && film.language.toLowerCase() !== cat.label.toLowerCase()) {
-      chips.push('<span class="chip chip-quiet">' + esc(film.language) + "</span>");
-    }
-    chips.push('<span class="chip chip-quiet">' + film.year + "</span>");
-
-    dialogTitle.textContent = cat.label + " pick";
-
-    dialogBody.innerHTML =
-      '<article class="pick">' +
-      mediaBlock(film, "poster") +
-      '<div class="pick-body">' +
-      '<p class="chip-row">' + chips.join("") + "</p>" +
-      "<h3>" + esc(film.title) + " <span>(" + film.year + ")</span></h3>" +
-      '<p class="pick-blurb">' + esc(film.blurb) + "</p>" +
-      stars(film.rating) +
-      '<div class="pick-actions">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-action="reroll" data-category="' +
-      esc(categoryId) + '">Another one</button>' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-action="back">Change category</button>' +
-      "</div>" +
-      "</div>" +
-      "</article>";
-
-    var again = dialogBody.querySelector('[data-action="reroll"]');
-    if (again) again.focus();
-  }
-
-  function openDialog(categoryId) {
+  function showDialog() {
     if (!dialog.open) {
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
     }
-    if (categoryId) showPick(categoryId);
-    else showLaneStep();
+    dialog.scrollTop = 0;
   }
 
   function closeDialog() {
@@ -181,71 +94,239 @@
     else dialog.removeAttribute("open");
   }
 
-  /* ----------------------------- reviews ----------------------------- */
+  function focusFirst() {
+    var first = body.querySelector("button");
+    if (first) first.focus();
+  }
 
-  function renderReviews() {
-    reviewGrid.innerHTML = REVIEWS.map(function (item) {
-      var cat = categoryById(item.category);
-      var catLabel = cat ? cat.label : item.category;
-      var hue = hueFor(item.title);
-      var img = item.image
-        ? '<img src="' + esc(item.image) + '" alt="" loading="lazy" onerror="this.remove()" />'
-        : "";
+  function renderLanguageStep() {
+    state.step = "language";
+    titleEl.textContent = "Where should the film come from?";
+    body.innerHTML =
+      '<p class="dialog-hint">Pick a language. Next you choose the mood.</p>' +
+      '<div class="lane-list">' +
+      db.languages.map(function (lang) {
+        var count = S.countIn(db, lang.id, null);
+        return (
+          '<button class="lane-option" type="button" data-action="language" data-language="' + S.escapeHtml(lang.id) + '">' +
+          "<span><strong>" + S.escapeHtml(lang.label) + "</strong><br>" +
+          '<span>' + count + (count === 1 ? " film" : " films") + "</span></span>" +
+          '<span class="arrow" aria-hidden="true">→</span>' +
+          "</button>"
+        );
+      }).join("") +
+      "</div>" +
+      (db.films.length ? "" : emptyState("No films yet. Add some in the dashboard first.", "Open dashboard", "dashboard.html"));
+    focusFirst();
+  }
 
+  function renderMoodStep() {
+    var lang = S.languageById(db, state.language);
+    if (!lang) {
+      renderLanguageStep();
+      return;
+    }
+
+    state.step = "mood";
+    state.mood = null;
+    titleEl.textContent = lang.label + " — what do you want from it?";
+
+    var options = db.moods
+      .map(function (mood) {
+        return { mood: mood, count: S.countIn(db, lang.id, mood.id) };
+      })
+      .filter(function (item) { return item.count > 0; });
+
+    var total = S.countIn(db, lang.id, null);
+
+    body.innerHTML =
+      '<p class="dialog-hint">A mood narrows the list. Skip it to see everything in ' + S.escapeHtml(lang.label) + ".</p>" +
+      '<div class="lane-list">' +
+      '<button class="lane-option" type="button" data-action="any-mood">' +
+      "<span><strong>Any mood</strong><br><span>" + total + (total === 1 ? " film" : " films") + "</span></span>" +
+      '<span class="arrow" aria-hidden="true">→</span>' +
+      "</button>" +
+      options.map(function (item) {
+        return (
+          '<button class="lane-option" type="button" data-action="mood" data-mood="' + S.escapeHtml(item.mood.id) + '">' +
+          "<span><strong>" + S.escapeHtml(item.mood.label) + "</strong><br>" +
+          "<span>" + item.count + (item.count === 1 ? " film" : " films") + "</span></span>" +
+          '<span class="arrow" aria-hidden="true">→</span>' +
+          "</button>"
+        );
+      }).join("") +
+      "</div>" +
+      '<div class="dialog-nav"><button class="btn btn-ghost btn-sm" type="button" data-action="back-languages">← Change language</button></div>';
+
+    focusFirst();
+  }
+
+  function renderCatalog() {
+    var lang = S.languageById(db, state.language);
+    if (!lang) {
+      renderLanguageStep();
+      return;
+    }
+
+    var mood = state.mood ? S.moodById(db, state.mood) : null;
+    var films = S.filmsIn(db, lang.id, mood ? mood.id : null);
+
+    state.step = "catalog";
+
+    titleEl.textContent = lang.label + (mood ? " · " + mood.label : " · all moods");
+
+    body.innerHTML =
+      '<p class="dialog-hint">' +
+      films.length +
+      (films.length === 1 ? " film blog" : " film blogs") +
+      (mood ? " tagged " + S.escapeHtml(mood.label) : " in " + S.escapeHtml(lang.label)) +
+      ". Tap one to read the review." +
+      "</p>" +
+      (films.length
+        ? '<div class="film-grid film-grid-dialog">' + films.map(function (film) { return filmCard(film, "dialog"); }).join("") + "</div>"
+        : emptyState("Nothing here yet for that combination. Try another mood — or add films in the dashboard.", "Open dashboard", "dashboard.html")) +
+      '<div class="dialog-nav">' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="back-moods">← Change mood</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="back-languages">← Change language</button>' +
+      "</div>";
+
+    focusFirst();
+  }
+
+  function renderFilm(id, origin) {
+    var film = S.filmById(db, id);
+    if (!film) {
+      renderLanguageStep();
+      return;
+    }
+
+    state.step = "film";
+    state.filmId = id;
+    state.origin = origin || "dialog";
+
+    var lang = S.languageLabel(db, film.language);
+    var moods = S.moodLabels(db, film.moods);
+    var canGoBack = state.origin === "dialog";
+
+    titleEl.textContent = "Film blog";
+
+    body.innerHTML =
+      '<article class="film-detail">' +
+      media(film, "detail-media") +
+      '<p class="chip-row">' +
+      '<span class="chip">' + S.escapeHtml(lang) + "</span>" +
+      moods.map(function (label) {
+        return '<span class="chip chip-quiet">' + S.escapeHtml(label) + "</span>";
+      }).join("") +
+      (film.year ? '<span class="chip chip-quiet">' + film.year + "</span>" : "") +
+      "</p>" +
+      "<h3>" + S.escapeHtml(film.title) + "</h3>" +
+      (film.subheading ? '<p class="detail-sub">' + S.escapeHtml(film.subheading) + "</p>" : "") +
+      stars(film.rating) +
+      '<div class="review-text">' +
+      (film.review.length
+        ? film.review.map(function (para) { return "<p>" + S.escapeHtml(para) + "</p>"; }).join("")
+        : "<p>No review written yet.</p>") +
+      "</div>" +
+      '<div class="pick-actions">' +
+      (canGoBack
+        ? '<button class="btn btn-primary btn-sm" type="button" data-action="back-catalog">← Back to shortlist</button>'
+        : '<button class="btn btn-primary btn-sm" type="button" data-action="close">Close</button>') +
+      '<a class="btn btn-ghost btn-sm" href="dashboard.html?edit=' + encodeURIComponent(film.id) + '">Edit in dashboard</a>' +
+      "</div>" +
+      "</article>";
+
+    dialog.scrollTop = 0;
+    focusFirst();
+  }
+
+  /* ----------------------------- homepage ---------------------------- */
+
+  function renderLanguageShelf() {
+    languageGrid.innerHTML = db.languages.map(function (lang) {
+      var count = S.countIn(db, lang.id, null);
       return (
-        '<article class="review-card" id="review-' + esc(slug(item.title)) + '">' +
-        '<div class="review-banner" style="--hue:' + hue + '">' +
-        img +
-        '<span class="chip">' + esc(catLabel) + "</span>" +
-        "</div>" +
-        '<div class="review-body">' +
-        '<p class="review-meta">' + esc(catLabel) + " · " + esc(item.date) + "</p>" +
-        "<h3>" + esc(item.title) + "</h3>" +
-        '<div class="review-text">' +
-        item.review.map(function (para) {
-          return "<p>" + esc(para) + "</p>";
-        }).join("") +
-        "</div>" +
-        "</div>" +
-        "</article>"
+        '<button class="lane" type="button" data-action="open-language" data-language="' + S.escapeHtml(lang.id) + '"' +
+        ' style="--hue:' + S.hueFor(lang.label) + '">' +
+        '<span class="lane-label">' + S.escapeHtml(lang.label) + "</span>" +
+        (lang.blurb ? '<span class="lane-blurb">' + S.escapeHtml(lang.blurb) + "</span>" : "") +
+        '<span class="lane-count">' + count + (count === 1 ? " film" : " films") + "</span>" +
+        "</button>"
       );
     }).join("");
   }
 
-  /* ----------------------------- wiring ------------------------------ */
+  function renderBlogs() {
+    if (!db.films.length) {
+      blogGrid.innerHTML = emptyState("No film blogs yet. Write the first one in the dashboard.", "Open dashboard", "dashboard.html");
+      return;
+    }
+    blogGrid.innerHTML = db.films.map(function (film) { return filmCard(film, "home"); }).join("");
+  }
+
+  /* ------------------------------ wiring ----------------------------- */
 
   document.addEventListener("click", function (event) {
-    var el = event.target.closest("[data-action], [data-category]");
+    var el = event.target.closest("[data-action]");
     if (!el) return;
 
-    var action = el.getAttribute("data-action");
+    switch (el.getAttribute("data-action")) {
+      case "browse":
+        state = { step: "language", language: null, mood: null, filmId: null, origin: "dialog" };
+        showDialog();
+        renderLanguageStep();
+        break;
 
-    if (action === "open") {
-      openDialog(null);
-      return;
-    }
-    if (action === "close") {
-      closeDialog();
-      return;
-    }
-    if (action === "back") {
-      showLaneStep();
-      return;
-    }
-    if (action === "reroll") {
-      showPick(el.getAttribute("data-category"));
-      return;
-    }
+      case "open-language":
+        state.language = el.getAttribute("data-language");
+        state.mood = null;
+        showDialog();
+        renderMoodStep();
+        break;
 
-    var category = el.getAttribute("data-category");
-    if (category) openDialog(category);
+      case "language":
+        state.language = el.getAttribute("data-language");
+        state.mood = null;
+        renderMoodStep();
+        break;
+
+      case "mood":
+        state.mood = el.getAttribute("data-mood");
+        renderCatalog();
+        break;
+
+      case "any-mood":
+        state.mood = null;
+        renderCatalog();
+        break;
+
+      case "back-languages":
+        renderLanguageStep();
+        break;
+
+      case "back-moods":
+        renderMoodStep();
+        break;
+
+      case "back-catalog":
+        renderCatalog();
+        break;
+
+      case "film":
+        showDialog();
+        renderFilm(el.getAttribute("data-film"), el.getAttribute("data-origin") || "dialog");
+        break;
+
+      case "close":
+        closeDialog();
+        break;
+    }
   });
 
-  /* Click on the backdrop (the dialog element itself) closes it. */
   dialog.addEventListener("click", function (event) {
     if (event.target === dialog) closeDialog();
   });
 
-  renderLanes();
-  renderReviews();
+  renderLanguageShelf();
+  renderBlogs();
 })();
