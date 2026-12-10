@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Movies — film notes &amp; recommendations</title>
+  <meta name="description" content="A personal film notebook: honest reviews and quick recommendations across Bollywood, South Indian, Marathi and world cinema." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top">Movies<span aria-hidden="true">.</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#suggest">Suggest a film</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="shell hero-inner">
+        <p class="eyebrow">A personal film notebook</p>
+        <h1>Don't know what to watch?<br /><em>Let me pick.</em></h1>
+        <p class="lede">
+          Two hours is a lot to gamble on a bad film. Tell me the mood — Bollywood,
+          South Indian, Marathi or something from the rest of the world — and I'll
+          hand you one I actually stand behind.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-action="open">
+            <span aria-hidden="true">🎬</span> Suggest a film
+          </button>
+          <a class="btn btn-ghost" href="#reviews">Read my reviews</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="suggest">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">Step one</p>
+          <h2>Pick a lane</h2>
+          <p class="section-lede">Four shelves, one rule: nothing on them is a waste of your evening.</p>
+        </div>
+        <div class="lane-grid" id="laneGrid" aria-label="Film categories"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="reviews">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">The notebook</p>
+          <h2>My reviews</h2>
+          <p class="section-lede">Longer thoughts on the films that stayed with me. Written for me, shared in case they help you.</p>
+        </div>
+        <div class="review-grid" id="reviewGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="shell about-inner">
+        <div>
+          <p class="eyebrow">About</p>
+          <h2>Why this site exists</h2>
+          <p>
+            I watch a lot of films and forget most of what I thought about them. This
+            is where I write it down — short recommendations when you just need
+            something tonight, longer reviews when a film deserves the argument.
+          </p>
+          <p>
+            No scores out of ten, no "must-watch" lists with a hundred entries. One
+            pick at a time, with a reason attached.
+          </p>
+        </div>
+        <div class="about-card">
+          <h3>How the picker works</h3>
+          <ol>
+            <li>Choose a shelf — Bollywood, South, Marathi or World.</li>
+            <li>I pick one film from that shelf at random.</li>
+            <li>Don't like it? Hit “Another one”.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>Built by hand. Films are opinions; yours are welcome.</p>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- Recommendation dialog -->
+  <dialog class="suggester" id="suggester" aria-labelledby="suggesterTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="suggesterTitle">Pick a lane</h2>
+        <button class="icon-btn" type="button" data-action="close" aria-label="Close">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <div class="dialog-body" id="suggesterBody"></div>
+    </div>
+  </dialog>
+</body>
+</html>
