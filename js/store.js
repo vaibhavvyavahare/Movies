@@ -9,7 +9,9 @@ window.MovieStore = (function () {
   "use strict";
 
   var KEY = "movies-db-v2";
+  var PROFILE_KEY = "movies-profile-v1";
   var SITE = window.MOVIES_DB || { languages: [], moods: [], films: [] };
+  var SITE_PROFILE = window.MOVIES_PROFILE || {};
   var SITE_VERSION = window.MOVIES_DB_VERSION || "0";
 
   /* ---------------------------- helpers ---------------------------- */
@@ -126,15 +128,45 @@ window.MovieStore = (function () {
 
   function reset() {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(PROFILE_KEY);
   }
 
   function isCustomised() {
-    return localStorage.getItem(KEY) !== null;
+    return localStorage.getItem(KEY) !== null || localStorage.getItem(PROFILE_KEY) !== null;
   }
 
   function usageBytes() {
     var raw = localStorage.getItem(KEY);
-    return raw ? new Blob([raw]).size : 0;
+    var profile = localStorage.getItem(PROFILE_KEY);
+    return (raw ? new Blob([raw]).size : 0) + (profile ? new Blob([profile]).size : 0);
+  }
+
+  /* --------------------------- profile ----------------------------- */
+
+  function normaliseProfile(raw) {
+    var p = raw && typeof raw === "object" ? raw : {};
+    return {
+      name: String(p.name || ""),
+      role: String(p.role || ""),
+      bio: String(p.bio || ""),
+      logo: typeof p.logo === "string" ? p.logo : "",
+    };
+  }
+
+  function loadProfile() {
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      if (raw) return normaliseProfile(JSON.parse(raw));
+    } catch (err) {
+      /* Corrupt storage — fall back to the site seed. */
+    }
+    return normaliseProfile(SITE_PROFILE);
+  }
+
+  function saveProfile(profile) {
+    var clean = normaliseProfile(profile);
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(clean));
+    return clean;
   }
 
   /* ---------------------------- lookups ---------------------------- */
@@ -210,7 +242,12 @@ window.MovieStore = (function () {
     filmsIn: filmsIn,
     countIn: countIn,
     formatBytes: formatBytes,
+    normaliseProfile: normaliseProfile,
+    loadProfile: loadProfile,
+    saveProfile: saveProfile,
+    siteProfile: SITE_PROFILE,
     siteVersion: SITE_VERSION,
     storageKey: KEY,
+    profileStorageKey: PROFILE_KEY,
   };
 })();

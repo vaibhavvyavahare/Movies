@@ -8,8 +8,10 @@
 
   var S = window.MovieStore;
   var db = S.load();
+  var profile = S.loadProfile();
   var editingId = null;
   var currentImage = "";
+  var currentLogo = "";
   var toastTimer = null;
 
   function $(id) {
@@ -123,6 +125,29 @@
     }
   }
 
+  /* ----------------------------- profile ----------------------------- */
+
+  function setLogoPreview() {
+    var box = $("pLogoPreview");
+    if (!box) return;
+    if (currentLogo) {
+      box.innerHTML = '<img src="' + S.escapeHtml(currentLogo) + '" alt="Logo preview" />';
+    } else {
+      var name = $("pName").value.trim() || profile.name || "Me";
+      box.textContent = initials(name);
+    }
+  }
+
+  function renderProfileForm() {
+    currentLogo = profile.logo || "";
+    $("pName").value = profile.name || "";
+    $("pRole").value = profile.role || "";
+    $("pBio").value = profile.bio || "";
+    $("pLogoUrl").value = /^https?:/i.test(profile.logo || "") ? profile.logo : "";
+    $("pLogoFile").value = "";
+    setLogoPreview();
+  }
+
   function openForm(film) {
     fillFormOptions();
 
@@ -160,12 +185,11 @@
     setPhotoPreview();
   }
 
-  function resizeImage(file, callback) {
+  function resizeImage(file, maxWidth, callback) {
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var maxWidth = 1000;
         var scale = Math.min(1, maxWidth / img.width);
         var canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
@@ -362,7 +386,7 @@
       toast("Please choose an image file.");
       return;
     }
-    resizeImage(file, function (dataUrl) {
+    resizeImage(file, 1000, function (dataUrl) {
       currentImage = dataUrl;
       $("fImageUrl").value = "";
       setPhotoPreview();
@@ -383,6 +407,63 @@
     $("fImageUrl").value = "";
     $("fImageFile").value = "";
     setPhotoPreview();
+  });
+
+  /* ----------------------------- profile events ---------------------- */
+
+  $("profileForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var name = $("pName").value.trim();
+    if (!name) {
+      toast("Add a name for the profile.");
+      $("pName").focus();
+      return;
+    }
+
+    profile = S.saveProfile({
+      name: name,
+      role: $("pRole").value.trim(),
+      bio: $("pBio").value.trim(),
+      logo: currentLogo,
+    });
+
+    renderProfileForm();
+    updateStorage();
+    toast("Profile saved.");
+  });
+
+  $("pName").addEventListener("input", function () {
+    if (!currentLogo) setLogoPreview();
+  });
+
+  $("pLogoFile").addEventListener("change", function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      toast("Please choose an image file.");
+      return;
+    }
+    resizeImage(file, 600, function (dataUrl) {
+      currentLogo = dataUrl;
+      $("pLogoUrl").value = "";
+      setLogoPreview();
+      toast("Logo added.");
+    });
+  });
+
+  $("pLogoUrl").addEventListener("input", function (event) {
+    var value = event.target.value.trim();
+    if (value) {
+      currentLogo = value;
+      setLogoPreview();
+    }
+  });
+
+  $("pClearLogo").addEventListener("click", function () {
+    currentLogo = "";
+    $("pLogoUrl").value = "";
+    $("pLogoFile").value = "";
+    setLogoPreview();
   });
 
   $("languageForm").addEventListener("submit", function (event) {
@@ -496,14 +577,20 @@
       "/* Exported from the dashboard on " + stamp() + " */\n" +
       "window.MOVIES_DB = " + JSON.stringify(db, null, 2) + ";\n" +
       'window.MOVIES_DB_VERSION = "' + stamp() + '";\n' +
-      "window.MOVIES_PROFILE = " + JSON.stringify(window.MOVIES_PROFILE || {}, null, 2) + ";\n";
+      "window.MOVIES_PROFILE = " + JSON.stringify(profile, null, 2) + ";\n";
 
     download("data.js", content, "text/javascript");
     toast("Downloaded data.js — replace js/data.js with it.");
   });
 
   $("exportJson").addEventListener("click", function () {
-    download("movies-backup-" + stamp() + ".json", JSON.stringify(db, null, 2), "application/json");
+    var backup = {
+      languages: db.languages,
+      moods: db.moods,
+      films: db.films,
+      profile: profile,
+    };
+    download("movies-backup-" + stamp() + ".json", JSON.stringify(backup, null, 2), "application/json");
     toast("Backup downloaded.");
   });
 
@@ -518,6 +605,10 @@
         if (!parsed || !Array.isArray(parsed.films)) throw new Error("bad shape");
 
         db = S.save(parsed);
+        if (parsed.profile && typeof parsed.profile === "object") {
+          profile = S.saveProfile(parsed.profile);
+          renderProfileForm();
+        }
         renderAll();
         toast("Backup imported.");
       } catch (err) {
@@ -535,6 +626,7 @@
     if (!window.confirm("Discard dashboard changes and restore the site's original content?")) return;
     S.reset();
     db = S.load();
+    profile = S.loadProfile();
     renderAll();
     closeForm();
     toast("Reset to site content.");
@@ -546,6 +638,7 @@
     renderFilms();
     renderLanguages();
     renderMoods();
+    renderProfileForm();
     fillFormOptions();
     updateStorage();
   }

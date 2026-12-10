@@ -35,6 +35,7 @@
 
     <div class="tabs" role="tablist" aria-label="Dashboard sections">
       <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="films">Films</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="profile">Profile</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-tab="filters">Filters</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-tab="data">Data</button>
     </div>
@@ -105,6 +106,53 @@
       </form>
 
       <div class="admin-list" id="filmList"></div>
+    </section>
+
+    <!-- ----------------------------- Profile ----------------------------- -->
+    <section class="tab-panel" id="panel-profile" role="tabpanel" hidden>
+      <div class="panel">
+        <div class="dash-toolbar">
+          <h2>Profile</h2>
+        </div>
+        <p class="panel-hint">
+          This is the card on the public homepage. The film count updates
+          automatically from the number of film blogs.
+        </p>
+
+        <form id="profileForm">
+          <div class="form-grid">
+            <label class="field field-wide">Name
+              <input id="pName" type="text" placeholder="Your name" autocomplete="off" />
+            </label>
+
+            <label class="field field-wide">Role
+              <input id="pRole" type="text" placeholder="e.g. Watches too much, writes some of it down" autocomplete="off" />
+            </label>
+
+            <label class="field field-wide">Bio
+              <textarea id="pBio" rows="4" placeholder="One or two sentences about you."></textarea>
+            </label>
+
+            <div class="field field-wide">
+              <span class="field-label">Logo</span>
+              <div class="photo-row">
+                <div class="photo-preview photo-preview--square" id="pLogoPreview"><span>Initials</span></div>
+                <div class="photo-controls">
+                  <input type="file" id="pLogoFile" accept="image/*" />
+                  <input type="url" id="pLogoUrl" placeholder="…or paste an image URL" />
+                  <button class="btn btn-ghost btn-sm" type="button" id="pClearLogo">Remove logo</button>
+                  <span class="field-hint">Square images look best. Without one, your initials are used.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save profile</button>
+            <span class="field-hint">Saved in this browser; export from the Data tab to publish.</span>
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- ----------------------------- Filters ----------------------------- -->

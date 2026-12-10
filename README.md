@@ -20,7 +20,11 @@ The **Film blogs** section on the homepage lists every film you've written about
 
 The right-hand third of the homepage shows your profile: logo, name, role,
 bio, and a count of films watched &amp; reviewed. The count is automatic — it is
-the number of film blogs. Edit the rest at the top of `js/data.js`:
+the number of film blogs.
+
+Edit it in the dashboard's **Profile** tab (logo upload or URL, name, role,
+bio). To change the *published default*, edit the block at the top of
+`js/data.js`:
 
 ```js
 window.MOVIES_PROFILE = {
@@ -31,8 +35,9 @@ window.MOVIES_PROFILE = {
 };
 ```
 
-The dashboard's **Data → Download data.js** keeps this block, so exporting
-films will not wipe your profile.
+The dashboard's **Data → Download data.js** writes your current profile into
+that block, so exporting films will not wipe it. JSON backups include the
+profile too.
 
 ## Dashboard
 
@@ -43,6 +48,7 @@ Three tabs:
 | Tab | What it does |
 | --- | --- |
 | **Films** | Add, edit and delete films: title, subheading, year, rating, language, moods, photo and review |
+| **Profile** | Logo, name, role and bio for the homepage profile card |
 | **Filters** | Add or remove **languages** (main filter) and **moods** (sub-filter) |
 | **Data** | Export, import, reset, and see how much browser storage is used |
 

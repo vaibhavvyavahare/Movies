@@ -266,7 +266,7 @@
   /* ------------------------------ profile ---------------------------- */
 
   function renderProfile() {
-    var profile = window.MOVIES_PROFILE || {};
+    var profile = S.loadProfile();
     var logo = document.getElementById("profileLogo");
     var name = document.getElementById("profileName");
     var role = document.getElementById("profileRole");

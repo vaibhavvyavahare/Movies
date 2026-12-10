@@ -1290,6 +1290,17 @@ textarea::placeholder {
   object-fit: cover;
 }
 
+.photo-preview--square {
+  width: 96px;
+  aspect-ratio: 1;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  color: #17120a;
+  background: linear-gradient(145deg, #ffd27a, var(--accent));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+}
+
 .photo-controls {
   display: flex;
   flex: 1;
