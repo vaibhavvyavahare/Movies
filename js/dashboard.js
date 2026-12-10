@@ -13,6 +13,7 @@
   var currentImage = "";
   var currentLogo = "";
   var toastTimer = null;
+  var selectedFilmIds = Object.create(null);
 
   function $(id) {
     return document.getElementById(id);
@@ -60,11 +61,43 @@
 
   /* ---------------------------- film list ---------------------------- */
 
+  function syncFilmChecks() {
+    var checks = document.querySelectorAll("[data-select-film]");
+    for (var i = 0; i < checks.length; i++) {
+      checks[i].checked = Boolean(selectedFilmIds[checks[i].getAttribute("data-select-film")]);
+    }
+  }
+
+  function syncBulkBar() {
+    var ids = Object.keys(selectedFilmIds).filter(function (id) {
+      return Boolean(S.filmById(db, id));
+    });
+    var count = ids.length;
+    var all = db.films.length > 0 && count === db.films.length;
+
+    $("filmBulk").hidden = db.films.length === 0;
+    $("bulkCount").textContent = count + " selected";
+
+    var button = $("bulkDeleteBtn");
+    button.disabled = count === 0;
+    button.textContent = count ? "Delete selected (" + count + ")" : "Delete selected";
+
+    var selectAll = $("selectAllFilms");
+    selectAll.checked = all;
+    selectAll.indeterminate = count > 0 && !all;
+  }
+
   function renderFilms() {
     $("filmCount").textContent = db.films.length;
 
+    // Drop selections for films that no longer exist.
+    Object.keys(selectedFilmIds).forEach(function (id) {
+      if (!S.filmById(db, id)) delete selectedFilmIds[id];
+    });
+
     if (!db.films.length) {
       $("filmList").innerHTML = '<div class="empty"><p>No films yet. Add the first one above.</p></div>';
+      syncBulkBar();
       return;
     }
 
@@ -78,6 +111,9 @@
 
         return (
           '<div class="admin-row">' +
+          '<input class="row-check" type="checkbox" data-select-film="' + S.escapeHtml(film.id) + '"' +
+          (selectedFilmIds[film.id] ? " checked" : "") +
+          ' aria-label="Select ' + S.escapeHtml(film.title) + '" />' +
           '<div class="admin-thumb" style="--hue:' + S.hueFor(film.title) + '">' + thumb + "</div>" +
           '<div class="admin-info">' +
           "<strong>" + S.escapeHtml(film.title) + "</strong>" +
@@ -93,6 +129,8 @@
         );
       })
       .join("");
+
+    syncBulkBar();
   }
 
   /* ---------------------------- film form ---------------------------- */
@@ -370,6 +408,7 @@
       if (!window.confirm('Delete "' + target.title + '"? This cannot be undone.')) return;
 
       db.films = db.films.filter(function (item) { return item.id !== id; });
+      delete selectedFilmIds[id];
       db = S.save(db);
       renderFilms();
       renderLanguages();
@@ -377,6 +416,54 @@
       updateStorage();
       toast("Film deleted.");
     }
+  });
+
+  $("filmList").addEventListener("change", function (event) {
+    var check = event.target.closest("[data-select-film]");
+    if (!check) return;
+
+    var id = check.getAttribute("data-select-film");
+    if (check.checked) selectedFilmIds[id] = true;
+    else delete selectedFilmIds[id];
+
+    syncBulkBar();
+  });
+
+  $("selectAllFilms").addEventListener("change", function (event) {
+    if (event.target.checked) {
+      db.films.forEach(function (film) {
+        selectedFilmIds[film.id] = true;
+      });
+    } else {
+      selectedFilmIds = Object.create(null);
+    }
+
+    syncFilmChecks();
+    syncBulkBar();
+  });
+
+  $("bulkDeleteBtn").addEventListener("click", function () {
+    var ids = Object.keys(selectedFilmIds).filter(function (id) {
+      return Boolean(S.filmById(db, id));
+    });
+    if (!ids.length) return;
+
+    var message =
+      "Delete " + ids.length + (ids.length === 1 ? " film" : " films") +
+      "? This cannot be undone.";
+    if (!window.confirm(message)) return;
+
+    db.films = db.films.filter(function (film) {
+      return ids.indexOf(film.id) < 0;
+    });
+    selectedFilmIds = Object.create(null);
+
+    db = S.save(db);
+    renderFilms();
+    renderLanguages();
+    renderMoods();
+    updateStorage();
+    toast(ids.length + (ids.length === 1 ? " film deleted." : " films deleted."));
   });
 
   $("fImageFile").addEventListener("change", function (event) {
