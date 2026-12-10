@@ -69,6 +69,7 @@ Details worth knowing:
 | --- | --- |
 | `index.html` | Public site: hero, language shelves, film blogs, dialog |
 | `dashboard.html` | The admin dashboard |
+| `serve.js` | Local dev server (serves the site and lets the dashboard save `js/data.js`) |
 | `css/style.css` | All styling (site + dashboard) |
 | `js/data.js` | **Seed content** — the site's starting data |
 | `js/store.js` | Shared data layer (load/save/normalise, localStorage) |
@@ -81,8 +82,9 @@ The dashboard saves to **your browser's localStorage** — there is no server.
 
 - Edits appear instantly **on this device/browser only**.
 - Visitors to the deployed site still see whatever is in `js/data.js`.
-- To publish: Dashboard → **Data** → **Download data.js**, then replace
-  `js/data.js` in the project with the downloaded file and push.
+- To publish: Dashboard → **Data** → **Save to js/data.js** (when running
+  `node serve.js`), or **Download data.js** and replace the file by hand. Then
+  commit and push.
 
 An exported `data.js` usually looks like this:
 
@@ -107,8 +109,8 @@ Browser storage is tied to an **origin** (scheme + host + port). Check these in 
    If you still see stale content, a hard reload (`Ctrl+Shift+R`) rules out cache.
 3. **A deployed site can never read your local edits.** `https://…` and
    `http://localhost` are different origins, and visitors have their own storage.
-   Publish with **Data → Download data.js**, replace `js/data.js`, then commit
-   and push.
+   Publish with **Data → Save to js/data.js** (running `node serve.js`) or
+   **Download data.js**, replace `js/data.js`, then commit and push.
 
 If the Pages URL returns 404, Pages is not enabled for the repo yet — Settings →
 Pages → Deploy from branch → `main` / `/ (root)`. Note that GitHub redirects
@@ -116,13 +118,39 @@ Pages → Deploy from branch → `main` / `/ (root)`. Note that GitHub redirects
 
 ## Run it locally
 
+Recommended — a tiny zero-dependency server that also enables
+**Save to js/data.js** in the dashboard:
+
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+node serve.js
+# open http://127.0.0.1:8000
 ```
 
-Opening `index.html` directly also works, but a server is closer to how it
-behaves when deployed (and is needed if you later add fetch-based features).
+`PORT=9000 node serve.js` changes the port. It binds to `127.0.0.1` only.
+
+Or use any static server (no save-to-disk):
+
+```bash
+python3 -m http.server 8000
+```
+
+Opening `index.html` directly also works, but the dev server is closer to how
+the deployed site behaves.
+
+## Edit → commit → push
+
+1. Start the server: `node serve.js`.
+2. Edit in `dashboard.html` (films, filters, profile).
+3. **Data → Save to js/data.js** — writes the repo file directly.
+4. Commit and push:
+
+```bash
+git add js/data.js
+git commit -m "Add new films and reviews"
+git push
+```
+
+No server running? Use **Download data.js** instead and replace the file by hand.
 
 ## Deploy on GitHub Pages (free)
 

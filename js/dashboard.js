@@ -572,6 +572,34 @@
 
   /* -------------------------------- data ------------------------------ */
 
+  $("saveDisk").addEventListener("click", function () {
+    var payload = {
+      languages: db.languages,
+      moods: db.moods,
+      films: db.films,
+      profile: profile,
+    };
+
+    fetch("/__save-data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function () {
+        toast("Saved to js/data.js — commit and push when ready.");
+        setTimeout(function () {
+          window.location.reload();
+        }, 1200);
+      })
+      .catch(function () {
+        toast("Could not save to disk. Start it with: node serve.js");
+      });
+  });
+
   $("exportJs").addEventListener("click", function () {
     var content =
       "/* Exported from the dashboard on " + stamp() + " */\n" +

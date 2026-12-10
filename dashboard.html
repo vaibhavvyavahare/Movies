@@ -206,8 +206,14 @@
           everyone, download <code>data.js</code> and replace the file of the same name
           in the site folder, then commit and push.
         </p>
+        <p class="panel-hint">
+          Run <code>node serve.js</code> and use <strong>Save to js/data.js</strong>
+          for one click straight into the repo. Without the local server, download
+          the file and replace <code>js/data.js</code> by hand.
+        </p>
         <div class="data-actions">
-          <button class="btn btn-primary btn-sm" type="button" id="exportJs">Download data.js</button>
+          <button class="btn btn-primary btn-sm" type="button" id="saveDisk">Save to js/data.js</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="exportJs">Download data.js</button>
           <button class="btn btn-ghost btn-sm" type="button" id="exportJson">Download JSON backup</button>
           <label class="btn btn-ghost btn-sm file-btn">
             Import JSON
