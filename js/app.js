@@ -266,8 +266,7 @@
   /* ------------------------------ profile ---------------------------- */
 
   function renderProfile() {
-    var profile = S.loadProfile();
-    var logo = document.getElementById("profileLogo");
+    var profile = S.loadProfile();    var logo = document.getElementById("profileLogo");
     var name = document.getElementById("profileName");
     var role = document.getElementById("profileRole");
     var bio = document.getElementById("profileBio");
@@ -295,6 +294,49 @@
 
     if (count) count.textContent = db.films.length;
   }
+
+  /* --------------------------- live refresh -------------------------- */
+
+  function rerenderDialog() {
+    if (state.step === "film") {
+      if (S.filmById(db, state.filmId)) renderFilm(state.filmId, state.origin);
+      else {
+        closeDialog();
+        renderLanguageStep();
+      }
+    } else if (state.step === "catalog") {
+      renderCatalog();
+    } else if (state.step === "mood") {
+      renderMoodStep();
+    } else {
+      renderLanguageStep();
+    }
+  }
+
+  function refreshFromStorage() {
+    db = S.load();
+    renderLanguageShelf();
+    renderBlogs();
+    renderProfile();
+    if (dialog.open) rerenderDialog();
+  }
+
+  /* Another tab saved something: update as soon as it happens. */
+  window.addEventListener("storage", function (event) {
+    if (!event.key || event.key === S.storageKey || event.key === S.profileStorageKey) {
+      refreshFromStorage();
+    }
+  });
+
+  /* Back/forward cache can restore a stale page: rebuild it. */
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) refreshFromStorage();
+  });
+
+  /* Coming back to this tab after editing elsewhere. */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) refreshFromStorage();
+  });
 
   /* ------------------------------ wiring ----------------------------- */
 

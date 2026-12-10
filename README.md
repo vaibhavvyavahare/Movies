@@ -94,6 +94,26 @@ window.MOVIES_DB_VERSION = "2026-12-10";
 If the site's data changes but your browser still shows older content, the
 browser copy is winning — use **Reset to site content** in the Data tab.
 
+### If dashboard edits don't appear on the public page
+
+Browser storage is tied to an **origin** (scheme + host + port). Check these in order:
+
+1. **Open both pages the same way.** If the dashboard is at
+   `http://localhost:8000/dashboard.html`, the site must be at
+   `http://localhost:8000/` — not `file:///…/index.html`, and not the deployed
+   domain. The dashboard shows the current origin in the amber notice at the top.
+2. **The index page now updates itself** when you switch tabs or come back with
+   the Back button, and instantly if it is open in another tab at the same origin.
+   If you still see stale content, a hard reload (`Ctrl+Shift+R`) rules out cache.
+3. **A deployed site can never read your local edits.** `https://…` and
+   `http://localhost` are different origins, and visitors have their own storage.
+   Publish with **Data → Download data.js**, replace `js/data.js`, then commit
+   and push.
+
+If the Pages URL returns 404, Pages is not enabled for the repo yet — Settings →
+Pages → Deploy from branch → `main` / `/ (root)`. Note that GitHub redirects
+`<user>.github.io` to an account-level custom domain when one is configured.
+
 ## Run it locally
 
 ```bash

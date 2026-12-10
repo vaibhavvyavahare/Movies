@@ -652,6 +652,19 @@
 
   renderAll();
 
+  if ($("originLabel")) {
+    $("originLabel").textContent =
+      location.protocol === "file:" ? "file:// — open index.html the same way" : location.origin;
+  }
+
+  var jump = document.querySelector("[data-tab-jump]");
+  if (jump) {
+    jump.addEventListener("click", function (event) {
+      event.preventDefault();
+      setTab(jump.getAttribute("data-tab-jump"));
+    });
+  }
+
   var params = new URLSearchParams(window.location.search);
   var editId = params.get("edit");
   if (editId) {
