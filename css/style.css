@@ -202,16 +202,7 @@ a:hover {
 }
 
 .home-top {
-  padding-top: clamp(1.2rem, 3vw, 2rem);
-}
-
-.top-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: clamp(2rem, 5vw, 3.4rem);
+  padding-top: clamp(2rem, 5vw, 3.5rem);
 }
 
 /* ---------- Profile card ---------- */
