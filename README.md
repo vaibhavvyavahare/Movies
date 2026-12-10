@@ -112,9 +112,10 @@ Browser storage is tied to an **origin** (scheme + host + port). Check these in 
    Publish with **Data → Save to js/data.js** (running `node serve.js`) or
    **Download data.js**, replace `js/data.js`, then commit and push.
 
-If the Pages URL returns 404, Pages is not enabled for the repo yet — Settings →
-Pages → Deploy from branch → `main` / `/ (root)`. Note that GitHub redirects
-`<user>.github.io` to an account-level custom domain when one is configured.
+If the Pages URL returns 404, check **Settings → Pages** (Source must be
+**GitHub Actions**) and the **Actions** tab for a failed workflow run. Note that
+GitHub redirects `<user>.github.io` to an account-level custom domain when one is
+configured.
 
 ## Run it locally
 
@@ -154,11 +155,21 @@ No server running? Use **Download data.js** instead and replace the file by hand
 
 ## Deploy on GitHub Pages (free)
 
-1. Push this repo to GitHub.
+Deployment is automated by `.github/workflows/pages.yml`: every push to `main`
+builds and deploys the site.
+
+One-time setup:
+
+1. Push this repo to GitHub (the workflow file must be on `main`).
 2. Repo → **Settings → Pages**.
-3. Source: **Deploy from a branch** → branch **`main`**, folder **`/ (root)`**.
-4. Save, wait a minute, then open
+3. Source: **GitHub Actions**.
+4. Push again (or run **Actions → Deploy to GitHub Pages → Run workflow**).
+5. Open the URL shown in the deployment, usually
    `https://<your-username>.github.io/Movies/`.
+
+If the account's user site has a custom domain (this account does), GitHub
+serves project sites under that domain too, so the live URL can look like
+`https://www.example.com/Movies/` — the `github.io` URL redirects there.
 
 `.nojekyll` is included so GitHub serves files as-is.
 
