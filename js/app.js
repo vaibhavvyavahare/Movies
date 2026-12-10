@@ -111,7 +111,7 @@
   /* ----------------------------- dialog ------------------------------ */
 
   function showLaneStep() {
-    dialogTitle.textContent = "What are you in the mood for?";
+    dialogTitle.textContent = "Don't know what to do?";
     dialogBody.innerHTML =
       '<p class="dialog-hint">Four shelves. Pick one and I will choose a film for you.</p>' +
       '<div class="lane-list">' +
