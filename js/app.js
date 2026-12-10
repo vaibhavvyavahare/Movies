@@ -263,6 +263,39 @@
     blogGrid.innerHTML = db.films.map(function (film) { return filmCard(film, "home"); }).join("");
   }
 
+  /* ------------------------------ profile ---------------------------- */
+
+  function renderProfile() {
+    var profile = window.MOVIES_PROFILE || {};
+    var logo = document.getElementById("profileLogo");
+    var name = document.getElementById("profileName");
+    var role = document.getElementById("profileRole");
+    var bio = document.getElementById("profileBio");
+    var count = document.getElementById("profileCount");
+
+    if (!logo || !name) return;
+
+    var displayName = profile.name || "Your name";
+    name.textContent = displayName;
+
+    if (role) {
+      role.textContent = profile.role || "";
+      role.hidden = !profile.role;
+    }
+    if (bio) {
+      bio.textContent = profile.bio || "";
+      bio.hidden = !profile.bio;
+    }
+
+    if (profile.logo) {
+      logo.innerHTML = '<img src="' + S.escapeHtml(profile.logo) + '" alt="" />';
+    } else {
+      logo.textContent = initials(displayName);
+    }
+
+    if (count) count.textContent = db.films.length;
+  }
+
   /* ------------------------------ wiring ----------------------------- */
 
   document.addEventListener("click", function (event) {
@@ -328,4 +361,5 @@
 
   renderLanguageShelf();
   renderBlogs();
+  renderProfile();
 })();

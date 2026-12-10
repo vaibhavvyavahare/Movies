@@ -6,6 +6,14 @@
 
 window.MOVIES_DB_VERSION = "1";
 
+/* The profile card on the homepage. Edit these to make it yours. */
+window.MOVIES_PROFILE = {
+  name: "Vaibhav Vyavahare",
+  role: "Watches too much, writes some of it down",
+  bio: "I keep a notebook of films worth your evening — one line when you need something tonight, a longer argument when the film deserves it.",
+  logo: "", // square image URL; initials are shown when empty
+};
+
 window.MOVIES_DB = {
   /* Main filters: where the film comes from. */
   languages: [

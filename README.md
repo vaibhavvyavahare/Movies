@@ -16,6 +16,24 @@ Plain HTML, CSS and JavaScript. No frameworks, no build step.
 
 The **Film blogs** section on the homepage lists every film you've written about.
 
+### The profile card
+
+The right-hand third of the homepage shows your profile: logo, name, role,
+bio, and a count of films watched &amp; reviewed. The count is automatic — it is
+the number of film blogs. Edit the rest at the top of `js/data.js`:
+
+```js
+window.MOVIES_PROFILE = {
+  name: "Your Name",
+  role: "A short line about you",
+  bio: "One or two sentences.",
+  logo: "", // square image URL; initials are shown when empty
+};
+```
+
+The dashboard's **Data → Download data.js** keeps this block, so exporting
+films will not wipe your profile.
+
 ## Dashboard
 
 The dashboard is deliberately **not linked from the public site**. Open it

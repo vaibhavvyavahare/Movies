@@ -495,7 +495,8 @@
     var content =
       "/* Exported from the dashboard on " + stamp() + " */\n" +
       "window.MOVIES_DB = " + JSON.stringify(db, null, 2) + ";\n" +
-      'window.MOVIES_DB_VERSION = "' + stamp() + '";\n';
+      'window.MOVIES_DB_VERSION = "' + stamp() + '";\n' +
+      "window.MOVIES_PROFILE = " + JSON.stringify(window.MOVIES_PROFILE || {}, null, 2) + ";\n";
 
     download("data.js", content, "text/javascript");
     toast("Downloaded data.js — replace js/data.js with it.");
