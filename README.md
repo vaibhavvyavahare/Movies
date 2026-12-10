@@ -18,7 +18,9 @@ The **Film blogs** section on the homepage lists every film you've written about
 
 ## Dashboard
 
-Open `dashboard.html` (linked in the header and footer). Three tabs:
+The dashboard is deliberately **not linked from the public site**. Open it
+directly at `dashboard.html` (locally: `http://localhost:8000/dashboard.html`).
+Three tabs:
 
 | Tab | What it does |
 | --- | --- |

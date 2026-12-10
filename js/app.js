@@ -116,7 +116,7 @@
         );
       }).join("") +
       "</div>" +
-      (db.films.length ? "" : emptyState("No films yet. Add some in the dashboard first.", "Open dashboard", "dashboard.html"));
+      (db.films.length ? "" : emptyState("No films here yet. Check back soon."));
     focusFirst();
   }
 
@@ -184,7 +184,7 @@
       "</p>" +
       (films.length
         ? '<div class="film-grid film-grid-dialog">' + films.map(function (film) { return filmCard(film, "dialog"); }).join("") + "</div>"
-        : emptyState("Nothing here yet for that combination. Try another mood — or add films in the dashboard.", "Open dashboard", "dashboard.html")) +
+        : emptyState("Nothing here yet for that combination. Try another mood.")) +
       '<div class="dialog-nav">' +
       '<button class="btn btn-ghost btn-sm" type="button" data-action="back-moods">← Change mood</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-action="back-languages">← Change language</button>' +
@@ -232,7 +232,6 @@
       (canGoBack
         ? '<button class="btn btn-primary btn-sm" type="button" data-action="back-catalog">← Back to shortlist</button>'
         : '<button class="btn btn-primary btn-sm" type="button" data-action="close">Close</button>') +
-      '<a class="btn btn-ghost btn-sm" href="dashboard.html?edit=' + encodeURIComponent(film.id) + '">Edit in dashboard</a>' +
       "</div>" +
       "</article>";
 
@@ -258,7 +257,7 @@
 
   function renderBlogs() {
     if (!db.films.length) {
-      blogGrid.innerHTML = emptyState("No film blogs yet. Write the first one in the dashboard.", "Open dashboard", "dashboard.html");
+      blogGrid.innerHTML = emptyState("No film blogs yet. Check back soon.");
       return;
     }
     blogGrid.innerHTML = db.films.map(function (film) { return filmCard(film, "home"); }).join("");
